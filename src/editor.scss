@@ -1,0 +1,12 @@
+/**
+ * Editor-only styles for the Telex Text Animator block.
+ */
+
+.wp-block-telex-block-animation-blocks {
+	border: 1px dashed #ddd;
+	transition: border-color 0.2s ease;
+
+	&:hover {
+		border-color: #007cba;
+	}
+}

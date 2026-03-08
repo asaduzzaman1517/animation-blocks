@@ -1,0 +1,770 @@
+<artefact xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="artefact.xsd" name="Telex Text Animator" slug="animation-blocks" type="code-package" schemaVersion="2">
+  <file path="readme.txt">
+    <description>This file contains the readme information for the block.</description>
+    <content><![CDATA[
+=== Telex Text Animator ===
+
+Contributors:      WordPress Telex
+Tags:              block, animation, text, effects, motion
+Tested up to:      6.8
+Stable tag:        0.1.0
+License:           GPLv2 or later
+License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+A beautiful text animation block for WordPress. Enter your text and choose from multiple animation styles including typewriter, fade-in, slide-up, bounce, and glow pulse.
+
+== Description ==
+
+Telex Text Animator lets you add animated text to your WordPress posts and pages with ease. Simply type your text, pick an animation style, adjust the speed, and watch your words come alive.
+
+**Animation Styles Included:**
+
+1. **Typewriter** — Characters appear one at a time as if being typed.
+2. **Fade In** — Text gracefully fades into view.
+3. **Slide Up** — Text slides upward into position.
+4. **Bounce** — Text bounces in with a playful elastic effect.
+5. **Glow Pulse** — Text pulses with a glowing neon-like effect.
+6. **Wave** — Characters animate in a cascading wave motion.
+
+**Features:**
+
+* Live preview in the block editor
+* Adjustable animation speed (slow, normal, fast)
+* Text alignment controls
+* Custom text and background color support
+* Configurable HTML tag (h1–h6, p, span)
+* Replay animation on scroll into view
+* Lightweight and performant
+
+== Installation ==
+
+1. Upload the plugin files to the `/wp-content/plugins/animation-blocks` directory, or install the plugin through the WordPress plugins screen directly.
+2. Activate the plugin through the 'Plugins' screen in WordPress.
+3. Add the "Telex Text Animator" block to any post or page.
+
+== Frequently Asked Questions ==
+
+= How many animation styles are available? =
+
+Six animation styles are included: Typewriter, Fade In, Slide Up, Bounce, Glow Pulse, and Wave.
+
+= Does the animation replay when scrolled into view? =
+
+Yes. On the front end, the animation replays each time the block scrolls into the viewport.
+
+== Screenshots ==
+
+1. Block in the editor with animation style selector.
+2. Front-end rendering with typewriter animation.
+
+== Changelog ==
+
+= 0.1.0 =
+* Initial release with 6 animation styles.
+]]></content></file>
+  <file path="animation-blocks.php">
+    <description>Main plugin file that registers the block.</description>
+    <content><![CDATA[<?php
+/**
+ * Plugin Name:       Telex Text Animator
+ * Description:       A text animation block with multiple animation styles including typewriter, fade-in, slide-up, bounce, glow pulse, and wave.
+ * Version:           0.1.0
+ * Requires at least: 6.4
+ * Requires PHP:      7.4
+ * Author:            WordPress Telex
+ * License:           GPLv2 or later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       animation-blocks
+ *
+ * @package TelexTextAnimator
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
+/**
+ * Registers the block using the metadata loaded from the `block.json` file.
+ * Behind the scenes, it registers also all assets so they can be enqueued
+ * through the block editor in the corresponding context.
+ *
+ * @see https://developer.wordpress.org/reference/functions/register_block_type/
+ */
+if ( ! function_exists( 'pixellyo_text_animator_block_init' ) ) {
+	function pixellyo_text_animator_block_init() {
+		register_block_type( __DIR__ . '/build/' );
+	}
+}
+add_action( 'init', 'pixellyo_text_animator_block_init' );
+]]></content>
+  </file>
+  <file path="src/block.json">
+    <description>Block metadata including attributes for animation configuration.</description>
+  <content><![CDATA[
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "telex/block-animation-blocks",
+	"version": "0.1.0",
+	"title": "Telex Text Animator",
+	"category": "text",
+	"icon": "editor-textcolor",
+	"description": "Animate your text with multiple animation styles including typewriter, fade-in, slide-up, bounce, glow pulse, and wave.",
+	"example": {
+		"attributes": {
+			"text": "Hello, World!",
+			"animationStyle": "fade-in",
+			"speed": "normal"
+		}
+	},
+	"attributes": {
+		"text": {
+			"type": "string",
+			"default": "Animated Text"
+		},
+		"animationStyle": {
+			"type": "string",
+			"default": "typewriter"
+		},
+		"speed": {
+			"type": "string",
+			"default": "normal"
+		},
+		"tag": {
+			"type": "string",
+			"default": "h2"
+		},
+		"textAlign": {
+			"type": "string",
+			"default": "center"
+		},
+		"textColor": {
+			"type": "string",
+			"default": ""
+		},
+		"backgroundColor": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true,
+			"__experimentalFontFamily": true,
+			"__experimentalFontWeight": true,
+			"__experimentalLetterSpacing": true
+		}
+	},
+	"textdomain": "animation-blocks",
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"viewScript": "file:./view.js",
+	"render": "file:./render.php"
+}
+]]></content>
+  </file>
+  <file path="src/index.js">
+    <description>Registers the block type.</description>
+	<content><![CDATA[
+import { registerBlockType } from '@wordpress/blocks';
+import './style.scss';
+import Edit from './edit';
+import metadata from './block.json';
+
+registerBlockType( metadata.name, {
+	edit: Edit,
+} );
+]]></content>
+  </file>
+  <file path="src/edit.js">
+    <description>Edit component with animation preview and inspector controls.</description>
+	<content><![CDATA[
+import { __ } from '@wordpress/i18n';
+import {
+	useBlockProps,
+	InspectorControls,
+	BlockControls,
+	AlignmentToolbar,
+} from '@wordpress/block-editor';
+import {
+	PanelBody,
+	SelectControl,
+	TextControl,
+	ColorPalette,
+} from '@wordpress/components';
+import { useState, useEffect, useRef } from '@wordpress/element';
+import './editor.scss';
+
+const ANIMATION_OPTIONS = [
+	{ label: __( 'Typewriter', 'animation-blocks' ), value: 'typewriter' },
+	{ label: __( 'Fade In', 'animation-blocks' ), value: 'fade-in' },
+	{ label: __( 'Slide Up', 'animation-blocks' ), value: 'slide-up' },
+	{ label: __( 'Bounce', 'animation-blocks' ), value: 'bounce' },
+	{ label: __( 'Glow Pulse', 'animation-blocks' ), value: 'glow-pulse' },
+	{ label: __( 'Wave', 'animation-blocks' ), value: 'wave' },
+];
+
+const SPEED_OPTIONS = [
+	{ label: __( 'Slow', 'animation-blocks' ), value: 'slow' },
+	{ label: __( 'Normal', 'animation-blocks' ), value: 'normal' },
+	{ label: __( 'Fast', 'animation-blocks' ), value: 'fast' },
+];
+
+const TAG_OPTIONS = [
+	{ label: 'H1', value: 'h1' },
+	{ label: 'H2', value: 'h2' },
+	{ label: 'H3', value: 'h3' },
+	{ label: 'H4', value: 'h4' },
+	{ label: 'H5', value: 'h5' },
+	{ label: 'H6', value: 'h6' },
+	{ label: 'Paragraph', value: 'p' },
+	{ label: 'Span', value: 'span' },
+];
+
+const COLORS = [
+	{ name: 'Black', color: '#000000' },
+	{ name: 'White', color: '#ffffff' },
+	{ name: 'Blue', color: '#2563eb' },
+	{ name: 'Purple', color: '#7c3aed' },
+	{ name: 'Pink', color: '#ec4899' },
+	{ name: 'Red', color: '#ef4444' },
+	{ name: 'Orange', color: '#f97316' },
+	{ name: 'Green', color: '#22c55e' },
+	{ name: 'Teal', color: '#14b8a6' },
+	{ name: 'Gray', color: '#6b7280' },
+];
+
+export default function Edit( { attributes, setAttributes } ) {
+	const {
+		text,
+		animationStyle,
+		speed,
+		tag,
+		textAlign,
+		textColor,
+		backgroundColor,
+	} = attributes;
+
+	const [ animKey, setAnimKey ] = useState( 0 );
+	const prevStyle = useRef( animationStyle );
+	const prevSpeed = useRef( speed );
+
+	useEffect( () => {
+		if (
+			prevStyle.current !== animationStyle ||
+			prevSpeed.current !== speed
+		) {
+			setAnimKey( ( k ) => k + 1 );
+			prevStyle.current = animationStyle;
+			prevSpeed.current = speed;
+		}
+	}, [ animationStyle, speed ] );
+
+	const TagName = tag || 'h2';
+
+	const wrapperStyle = {};
+	if ( backgroundColor ) {
+		wrapperStyle.backgroundColor = backgroundColor;
+	}
+
+	const textStyle = {
+		textAlign: textAlign || 'center',
+	};
+	if ( textColor ) {
+		textStyle.color = textColor;
+	}
+
+	const blockProps = useBlockProps( {
+		style: wrapperStyle,
+	} );
+
+	const animClass = `tta-animation tta-animation--${ animationStyle } tta-speed--${ speed }`;
+
+	const renderCharacters = () => {
+		if ( animationStyle === 'wave' || animationStyle === 'typewriter' ) {
+			return text.split( '' ).map( ( char, i ) => (
+				<span
+					key={ `${ animKey }-${ i }` }
+					className="tta-char"
+					style={ { animationDelay: `${ i * 0.05 }s` } }
+				>
+					{ char === ' ' ? '\u00A0' : char }
+				</span>
+			) );
+		}
+		return text;
+	};
+
+	return (
+		<>
+			<BlockControls>
+				<AlignmentToolbar
+					value={ textAlign }
+					onChange={ ( val ) =>
+						setAttributes( { textAlign: val } )
+					}
+				/>
+			</BlockControls>
+			<InspectorControls>
+				<PanelBody
+					title={ __( 'Animation Settings', 'animation-blocks' ) }
+					initialOpen={ true }
+				>
+					<SelectControl
+						label={ __( 'Animation Style', 'animation-blocks' ) }
+						value={ animationStyle }
+						options={ ANIMATION_OPTIONS }
+						onChange={ ( val ) =>
+							setAttributes( { animationStyle: val } )
+						}
+					/>
+					<SelectControl
+						label={ __( 'Speed', 'animation-blocks' ) }
+						value={ speed }
+						options={ SPEED_OPTIONS }
+						onChange={ ( val ) =>
+							setAttributes( { speed: val } )
+						}
+					/>
+					<SelectControl
+						label={ __( 'HTML Tag', 'animation-blocks' ) }
+						value={ tag }
+						options={ TAG_OPTIONS }
+						onChange={ ( val ) =>
+							setAttributes( { tag: val } )
+						}
+					/>
+				</PanelBody>
+				<PanelBody
+					title={ __( 'Text Settings', 'animation-blocks' ) }
+					initialOpen={ false }
+				>
+					<TextControl
+						label={ __( 'Text', 'animation-blocks' ) }
+						value={ text }
+						onChange={ ( val ) =>
+							setAttributes( { text: val } )
+						}
+					/>
+				</PanelBody>
+				<PanelBody
+					title={ __( 'Colors', 'animation-blocks' ) }
+					initialOpen={ false }
+				>
+					<p>{ __( 'Text Color', 'animation-blocks' ) }</p>
+					<ColorPalette
+						colors={ COLORS }
+						value={ textColor }
+						onChange={ ( val ) =>
+							setAttributes( { textColor: val || '' } )
+						}
+					/>
+					<p>{ __( 'Background Color', 'animation-blocks' ) }</p>
+					<ColorPalette
+						colors={ COLORS }
+						value={ backgroundColor }
+						onChange={ ( val ) =>
+							setAttributes( { backgroundColor: val || '' } )
+						}
+					/>
+				</PanelBody>
+			</InspectorControls>
+			<div { ...blockProps }>
+				<TagName
+					key={ animKey }
+					className={ animClass }
+					style={ textStyle }
+				>
+					{ renderCharacters() }
+				</TagName>
+			</div>
+		</>
+	);
+}
+]]></content>
+  </file>
+  <file path="src/save.js">
+    <description>Save returns null because this is a dynamic block.</description>
+	<content><![CDATA[
+]]></content>
+  </file>
+  <file path="src/style.scss">
+    <description>Shared animation styles for editor and front end.</description>
+	<content><![CDATA[
+/**
+ * Shared animation styles for the Telex Text Animator block.
+ */
+
+.wp-block-telex-block-animation-blocks {
+	overflow: hidden;
+	padding: 16px;
+	border-radius: 4px;
+
+	.tta-animation {
+		margin: 0;
+		display: inline-block;
+		width: 100%;
+	}
+
+	/* ===== Typewriter ===== */
+	.tta-animation--typewriter {
+		.tta-char {
+			display: inline-block;
+			opacity: 0;
+			animation: tta-typewriter-in 0.05s forwards;
+		}
+	}
+
+	@keyframes tta-typewriter-in {
+		0% {
+			opacity: 0;
+		}
+		100% {
+			opacity: 1;
+		}
+	}
+
+	/* ===== Fade In ===== */
+	.tta-animation--fade-in {
+		opacity: 0;
+		animation: tta-fade-in forwards;
+	}
+
+	.tta-animation--fade-in.tta-speed--slow {
+		animation-duration: 2.5s;
+	}
+
+	.tta-animation--fade-in.tta-speed--normal {
+		animation-duration: 1.5s;
+	}
+
+	.tta-animation--fade-in.tta-speed--fast {
+		animation-duration: 0.6s;
+	}
+
+	@keyframes tta-fade-in {
+		0% {
+			opacity: 0;
+			transform: translateY(8px);
+		}
+		100% {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	/* ===== Slide Up ===== */
+	.tta-animation--slide-up {
+		opacity: 0;
+		animation: tta-slide-up forwards;
+	}
+
+	.tta-animation--slide-up.tta-speed--slow {
+		animation-duration: 1.8s;
+	}
+
+	.tta-animation--slide-up.tta-speed--normal {
+		animation-duration: 1s;
+	}
+
+	.tta-animation--slide-up.tta-speed--fast {
+		animation-duration: 0.4s;
+	}
+
+	@keyframes tta-slide-up {
+		0% {
+			opacity: 0;
+			transform: translateY(60px);
+		}
+		100% {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	/* ===== Bounce ===== */
+	.tta-animation--bounce {
+		opacity: 0;
+		animation: tta-bounce forwards;
+	}
+
+	.tta-animation--bounce.tta-speed--slow {
+		animation-duration: 2s;
+	}
+
+	.tta-animation--bounce.tta-speed--normal {
+		animation-duration: 1.2s;
+	}
+
+	.tta-animation--bounce.tta-speed--fast {
+		animation-duration: 0.6s;
+	}
+
+	@keyframes tta-bounce {
+		0% {
+			opacity: 0;
+			transform: scale(0.3);
+		}
+		50% {
+			opacity: 1;
+			transform: scale(1.08);
+		}
+		70% {
+			transform: scale(0.95);
+		}
+		100% {
+			opacity: 1;
+			transform: scale(1);
+		}
+	}
+
+	/* ===== Glow Pulse ===== */
+	.tta-animation--glow-pulse {
+		animation: tta-glow-pulse infinite alternate;
+	}
+
+	.tta-animation--glow-pulse.tta-speed--slow {
+		animation-duration: 3s;
+	}
+
+	.tta-animation--glow-pulse.tta-speed--normal {
+		animation-duration: 1.8s;
+	}
+
+	.tta-animation--glow-pulse.tta-speed--fast {
+		animation-duration: 0.8s;
+	}
+
+	@keyframes tta-glow-pulse {
+		0% {
+			text-shadow:
+				0 0 4px currentColor,
+				0 0 8px currentColor;
+			opacity: 0.85;
+		}
+		100% {
+			text-shadow:
+				0 0 16px currentColor,
+				0 0 32px currentColor,
+				0 0 48px currentColor;
+			opacity: 1;
+		}
+	}
+
+	/* ===== Wave ===== */
+	.tta-animation--wave {
+		.tta-char {
+			display: inline-block;
+			animation: tta-wave infinite ease-in-out;
+		}
+	}
+
+	.tta-animation--wave.tta-speed--slow .tta-char {
+		animation-duration: 2.4s;
+	}
+
+	.tta-animation--wave.tta-speed--normal .tta-char {
+		animation-duration: 1.6s;
+	}
+
+	.tta-animation--wave.tta-speed--fast .tta-char {
+		animation-duration: 0.8s;
+	}
+
+	@keyframes tta-wave {
+		0%,
+		100% {
+			transform: translateY(0);
+		}
+		50% {
+			transform: translateY(-12px);
+		}
+	}
+
+	/* ===== Speed modifiers for typewriter ===== */
+	.tta-animation--typewriter.tta-speed--slow .tta-char {
+		animation-duration: 0.12s;
+	}
+
+	.tta-animation--typewriter.tta-speed--normal .tta-char {
+		animation-duration: 0.05s;
+	}
+
+	.tta-animation--typewriter.tta-speed--fast .tta-char {
+		animation-duration: 0.02s;
+	}
+}
+]]></content>
+  </file>
+  <file path="src/editor.scss">
+    <description>Editor-only styles.</description>
+	<content><![CDATA[
+/**
+ * Editor-only styles for the Telex Text Animator block.
+ */
+
+.wp-block-telex-block-animation-blocks {
+	border: 1px dashed #ddd;
+	transition: border-color 0.2s ease;
+
+	&:hover {
+		border-color: #007cba;
+	}
+}
+]]></content>
+  </file>
+  <file path="src/view.js">
+    <description>Front-end JavaScript that replays the animation when the block scrolls into view.</description>
+	<content><![CDATA[
+/**
+ * Front-end view script for the Telex Text Animator block.
+ * Uses IntersectionObserver to replay animations when blocks scroll into view.
+ */
+( function () {
+	'use strict';
+
+	const BLOCK_SELECTOR = '.wp-block-telex-block-animation-blocks';
+
+	function replayAnimation( block ) {
+		const animEl = block.querySelector( '.tta-animation' );
+		if ( ! animEl ) {
+			return;
+		}
+
+		// Clone and replace to restart CSS animations.
+		const clone = animEl.cloneNode( true );
+		animEl.parentNode.replaceChild( clone, animEl );
+	}
+
+	function initObserver() {
+		const blocks = document.querySelectorAll( BLOCK_SELECTOR );
+		if ( ! blocks.length ) {
+			return;
+		}
+
+		const observer = new IntersectionObserver(
+			( entries ) => {
+				entries.forEach( ( entry ) => {
+					if ( entry.isIntersecting ) {
+						replayAnimation( entry.target );
+					}
+				} );
+			},
+			{
+				threshold: 0.2,
+			}
+		);
+
+		blocks.forEach( ( block ) => {
+			observer.observe( block );
+		} );
+	}
+
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', initObserver );
+	} else {
+		initObserver();
+	}
+} )();
+]]></content>
+  </file>
+  <file path="src/render.php">
+    <description>Server-side render callback that outputs the animated text markup.</description>
+	<content><![CDATA[<?php
+/**
+ * Render callback for the Telex Text Animator block.
+ *
+ * @see https://github.com/WordPress/gutenberg/blob/trunk/docs/reference-guides/block-api/block-metadata.md#render
+ *
+ * @param array    $attributes Block attributes.
+ * @param string   $content    Block default content.
+ * @param WP_Block $block      Block instance.
+ */
+
+$text             = isset( $attributes['text'] ) ? $attributes['text'] : __( 'Animated Text', 'animation-blocks' );
+$animation_style  = isset( $attributes['animationStyle'] ) ? $attributes['animationStyle'] : 'typewriter';
+$speed            = isset( $attributes['speed'] ) ? $attributes['speed'] : 'normal';
+$tag              = isset( $attributes['tag'] ) ? $attributes['tag'] : 'h2';
+$text_align       = isset( $attributes['textAlign'] ) ? $attributes['textAlign'] : 'center';
+$text_color       = isset( $attributes['textColor'] ) ? $attributes['textColor'] : '';
+$background_color = isset( $attributes['backgroundColor'] ) ? $attributes['backgroundColor'] : '';
+
+$allowed_tags = array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'span' );
+if ( ! in_array( $tag, $allowed_tags, true ) ) {
+	$tag = 'h2';
+}
+
+$wrapper_styles = '';
+if ( $background_color ) {
+	$wrapper_styles .= 'background-color:' . esc_attr( $background_color ) . ';';
+}
+
+$inner_styles = 'text-align:' . esc_attr( $text_align ) . ';';
+if ( $text_color ) {
+	$inner_styles .= 'color:' . esc_attr( $text_color ) . ';';
+}
+
+$anim_class = 'tta-animation tta-animation--' . esc_attr( $animation_style ) . ' tta-speed--' . esc_attr( $speed );
+
+$wrapper_attrs = get_block_wrapper_attributes(
+	array(
+		'style' => $wrapper_styles,
+	)
+);
+
+$inner_html = '';
+
+if ( 'typewriter' === $animation_style || 'wave' === $animation_style ) {
+	$chars = preg_split( '//u', $text, -1, PREG_SPLIT_NO_EMPTY );
+	$index = 0;
+	foreach ( $chars as $char ) {
+		$delay      = $index * 0.05;
+		$display    = ' ' === $char ? '&nbsp;' : esc_html( $char );
+		$inner_html .= '<span class="tta-char" style="animation-delay:' . esc_attr( $delay ) . 's">' . $display . '</span>';
+		$index++;
+	}
+} else {
+	$inner_html = esc_html( $text );
+}
+
+printf(
+	'<div %1$s><%2$s class="%3$s" style="%4$s">%5$s</%2$s></div>',
+	$wrapper_attrs,
+	esc_attr( $tag ),
+	esc_attr( $anim_class ),
+	esc_attr( $inner_styles ),
+	$inner_html
+);
+]]></content>
+  </file>
+  <file path="package.json">
+    <description>Package configuration.</description>
+  <content><![CDATA[
+{
+	"name": "animation-blocks",
+	"version": "0.1.0",
+	"description": "A text animation block with multiple animation styles including typewriter, fade-in, slide-up, bounce, glow pulse, and wave.",
+	"author": "WordPress Telex",
+	"license": "GPL-2.0-or-later",
+	"main": "build/index.js",
+	"scripts": {
+		"build": "wp-scripts build",
+		"format": "wp-scripts format",
+		"lint:css": "wp-scripts lint-style",
+		"lint:js": "wp-scripts lint-js",
+		"packages-update": "wp-scripts packages-update",
+		"plugin-zip": "wp-scripts plugin-zip",
+		"start": "wp-scripts start"
+	},
+	"devDependencies": {
+		"@wordpress/scripts": "^30.15.0"
+	}
+}
+]]></content>
+  </file>
+</artefact>

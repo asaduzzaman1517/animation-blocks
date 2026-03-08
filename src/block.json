@@ -1,0 +1,67 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "animation-blocks/text-animation",
+	"version": "0.1.0",
+	"title": "Text Animation",
+	"category": "text",
+	"icon": "editor-textcolor",
+	"description": "Animate your text with multiple animation styles including typewriter, fade-in, slide-up, bounce, glow pulse, and wave.",
+	"example": {
+		"attributes": {
+			"text": "Hello, World!",
+			"animationStyle": "fade-in",
+			"speed": "normal"
+		}
+	},
+	"attributes": {
+		"text": {
+			"type": "string",
+			"default": "Animated Text"
+		},
+		"animationStyle": {
+			"type": "string",
+			"default": "typewriter"
+		},
+		"speed": {
+			"type": "string",
+			"default": "normal"
+		},
+		"tag": {
+			"type": "string",
+			"default": "h2"
+		},
+		"textAlign": {
+			"type": "string",
+			"default": "center"
+		},
+		"textColor": {
+			"type": "string",
+			"default": ""
+		},
+		"backgroundColor": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true,
+			"__experimentalFontFamily": true,
+			"__experimentalFontWeight": true,
+			"__experimentalLetterSpacing": true
+		}
+	},
+	"textdomain": "animation-blocks",
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"viewScript": "file:./view.js",
+	"render": "file:./render.php"
+}

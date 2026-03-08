@@ -1,0 +1,203 @@
+/**
+ * Shared animation styles for the Telex Text Animator block.
+ */
+
+.wp-block-telex-block-animation-blocks {
+	overflow: hidden;
+	padding: 16px;
+	border-radius: 4px;
+
+	.tta-animation {
+		margin: 0;
+		display: inline-block;
+		width: 100%;
+	}
+
+	/* ===== Typewriter ===== */
+	.tta-animation--typewriter {
+		.tta-char {
+			display: inline-block;
+			opacity: 0;
+			animation: tta-typewriter-in 0.05s forwards;
+		}
+	}
+
+	@keyframes tta-typewriter-in {
+		0% {
+			opacity: 0;
+		}
+		100% {
+			opacity: 1;
+		}
+	}
+
+	/* ===== Fade In ===== */
+	.tta-animation--fade-in {
+		opacity: 0;
+		animation: tta-fade-in forwards;
+	}
+
+	.tta-animation--fade-in.tta-speed--slow {
+		animation-duration: 2.5s;
+	}
+
+	.tta-animation--fade-in.tta-speed--normal {
+		animation-duration: 1.5s;
+	}
+
+	.tta-animation--fade-in.tta-speed--fast {
+		animation-duration: 0.6s;
+	}
+
+	@keyframes tta-fade-in {
+		0% {
+			opacity: 0;
+			transform: translateY(8px);
+		}
+		100% {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	/* ===== Slide Up ===== */
+	.tta-animation--slide-up {
+		opacity: 0;
+		animation: tta-slide-up forwards;
+	}
+
+	.tta-animation--slide-up.tta-speed--slow {
+		animation-duration: 1.8s;
+	}
+
+	.tta-animation--slide-up.tta-speed--normal {
+		animation-duration: 1s;
+	}
+
+	.tta-animation--slide-up.tta-speed--fast {
+		animation-duration: 0.4s;
+	}
+
+	@keyframes tta-slide-up {
+		0% {
+			opacity: 0;
+			transform: translateY(60px);
+		}
+		100% {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	/* ===== Bounce ===== */
+	.tta-animation--bounce {
+		opacity: 0;
+		animation: tta-bounce forwards;
+	}
+
+	.tta-animation--bounce.tta-speed--slow {
+		animation-duration: 2s;
+	}
+
+	.tta-animation--bounce.tta-speed--normal {
+		animation-duration: 1.2s;
+	}
+
+	.tta-animation--bounce.tta-speed--fast {
+		animation-duration: 0.6s;
+	}
+
+	@keyframes tta-bounce {
+		0% {
+			opacity: 0;
+			transform: scale(0.3);
+		}
+		50% {
+			opacity: 1;
+			transform: scale(1.08);
+		}
+		70% {
+			transform: scale(0.95);
+		}
+		100% {
+			opacity: 1;
+			transform: scale(1);
+		}
+	}
+
+	/* ===== Glow Pulse ===== */
+	.tta-animation--glow-pulse {
+		animation: tta-glow-pulse infinite alternate;
+	}
+
+	.tta-animation--glow-pulse.tta-speed--slow {
+		animation-duration: 3s;
+	}
+
+	.tta-animation--glow-pulse.tta-speed--normal {
+		animation-duration: 1.8s;
+	}
+
+	.tta-animation--glow-pulse.tta-speed--fast {
+		animation-duration: 0.8s;
+	}
+
+	@keyframes tta-glow-pulse {
+		0% {
+			text-shadow:
+				0 0 4px currentColor,
+				0 0 8px currentColor;
+			opacity: 0.85;
+		}
+		100% {
+			text-shadow:
+				0 0 16px currentColor,
+				0 0 32px currentColor,
+				0 0 48px currentColor;
+			opacity: 1;
+		}
+	}
+
+	/* ===== Wave ===== */
+	.tta-animation--wave {
+		.tta-char {
+			display: inline-block;
+			animation: tta-wave infinite ease-in-out;
+		}
+	}
+
+	.tta-animation--wave.tta-speed--slow .tta-char {
+		animation-duration: 2.4s;
+	}
+
+	.tta-animation--wave.tta-speed--normal .tta-char {
+		animation-duration: 1.6s;
+	}
+
+	.tta-animation--wave.tta-speed--fast .tta-char {
+		animation-duration: 0.8s;
+	}
+
+	@keyframes tta-wave {
+		0%,
+		100% {
+			transform: translateY(0);
+		}
+		50% {
+			transform: translateY(-12px);
+		}
+	}
+
+	/* ===== Speed modifiers for typewriter ===== */
+	.tta-animation--typewriter.tta-speed--slow .tta-char {
+		animation-duration: 0.12s;
+	}
+
+	.tta-animation--typewriter.tta-speed--normal .tta-char {
+		animation-duration: 0.05s;
+	}
+
+	.tta-animation--typewriter.tta-speed--fast .tta-char {
+		animation-duration: 0.02s;
+	}
+}
